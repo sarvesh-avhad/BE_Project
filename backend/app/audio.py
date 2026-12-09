@@ -12,7 +12,7 @@ def append_frame(lecture_id, start, pcm):
         raise ValueError("Expected up to one second of 16-bit mono PCM")
     with Session.begin() as db:
         lecture = db.get(Lecture, lecture_id, with_for_update=True)
-        if lecture is None or lecture.closed:
+        if lecture is None or lecture.closed or lecture.status!='live':
             raise ValueError("This lecture is closed")
         if start != lecture.samples:
             previous = db.get(Frame, (lecture_id, start))

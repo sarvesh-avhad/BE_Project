@@ -1,6 +1,22 @@
 # ClassMind project context
 
-## Handoff · 8 December 2026
+## Collaborative platform · Integration · 9 December 2026
+
+The current release extends each lecture into a classroom. A teacher owns the subject and capture stream. Students join by code, receive persisted transcript and note revisions, and retain access to their lecture history. Personal notes and tutor conversations belong to individual students. Teachers review quizzes, control answer release, moderate discussions and see attendance and scores. See the [workflow](README.md), [architecture](docs/ARCHITECTURE.md) and [verification matrix](docs/REQUIREMENTS_TRACEABILITY.md).
+
+Migration to Alembic 0008 preserved the original column hashes for two subjects, two lectures, 84 audio frames (669,440 samples), nine segments, four notes and nine source links. The original library remains unassigned until the intended teacher uses Profile to import it with the private local code. Never put this code in project documentation.
+
+The local release uses a single server worker and separate browser profiles for simultaneous accounts. On a classroom socket closure the client checks lecture access before reconnecting. A denied request clears the lecture, and an expired login returns to sign-in. Temporary transport failures still permit retry.
+
+The next evaluation is a consented classroom pilot with physical microphones and separate devices over trusted HTTPS. Measure transcript error, display latency, citation quality, attendance continuity and quiz quality. Browser tests use synthetic speech and do not establish these classroom outcomes.
+
+## Collaborative platform · Phase 0 audit · 9 December 2026
+
+Baseline commit 85c2d81 uses six PostgreSQL tables, one capture writer per lecture and one events connection per viewer. The browser reconciles durable sample offsets and reloads snapshots when revision changes. ASR and notes workers share only persisted state. Host and origin checks provide no identity boundary. Extend the existing lecture ID, preserve PCM and source rows, gate reads and writes on identity, and multiplex classroom notifications separately from AI processing.
+
+After starting the stopped local database and server, 12 backend, 2 frontend and 3 original Chrome checks passed. The synthetic browser run recorded 31.056 s, saw 6 final segments and 3 notes, and replayed a source at 10 s. Before migration the database contained two subjects, two lectures (one open) and 669,440 samples. Existing content requires explicit, local proof of ownership before it becomes visible to a new account.
+
+## Historical single-user baseline · 8 December 2026
 
 The repository started with only the two academic references. The working application is a single-user English lecture notebook with a local PostgreSQL database. Its primary workflow is microphone capture → local speech recognition → AICredits notes → cited transcript → original-audio replay. The student can reopen the saved lecture. The project is running on [127.0.0.1:8174](http://127.0.0.1:8174) on this workstation.
 

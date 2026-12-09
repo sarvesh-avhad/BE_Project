@@ -10,18 +10,21 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "lucide-react": "^1.89.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@tailwindcss/vite": "^4.1.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "tailwindcss": "^4.1.0",
     "typescript": "~5.9.2",
     "vite": "^7.1.0",
-    "tailwindcss": "^4.1.0",
-    "@tailwindcss/vite": "^4.1.0",
-    "vitest": "^3.2.4",
-    "@playwright/test": "^1.56.0"
+    "vitest": "^3.2.4"
   }
 }

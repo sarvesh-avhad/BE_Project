@@ -1,4 +1,5 @@
 import asyncio
+import uuid
 import io
 import struct
 import wave
@@ -25,6 +26,8 @@ def client(monkeypatch):
         await asyncio.sleep(3600)
     monkeypatch.setattr(pipeline, "run", idle)
     with TestClient(app, base_url="http://127.0.0.1:8000", headers={"x-classmind":"1"}) as http:
+        response=http.post("/api/auth/register",json=dict(name="Test teacher",email=f"{uuid.uuid4()}@test.local",password="sample-password-123",role="teacher"))
+        assert response.status_code==201
         yield http
 
 
@@ -86,7 +89,7 @@ def test_capture_replay_and_recovery(client, monkeypatch):
     other, oid = new_lecture(client, "Other course")
     with pytest.raises(IntegrityError), Session.begin() as db:
         db.add(Source(lecture_id=oid,note_id=final["notes"][0]["id"],segment_id=final["segments"][0]["id"]))
-    assert client.delete(path).status_code == 204 and client.get(path).status_code == 404
+    assert client.delete(path).status_code == 204 and client.get(path).status_code == 403
 
 
 def test_invalid_access_and_audio(client):

@@ -31,7 +31,7 @@ import hashlib,json,sys
 from app import ai, speech
 from app.pipeline import Pipeline
 from app.audio import wav_stream
-from app.main import detail
+from app.main import snapshot
 lid = int(sys.argv[1])
 speech.transcribe = lambda pcm, prev: [(0, len(pcm)//2, "A key identifies a row.")]
 ai.generate = lambda prev, rows: [ai.Draft(topic="Keys", subtopic="", kind="definition",
@@ -39,7 +39,7 @@ ai.generate = lambda prev, rows: [ai.Draft(topic="Keys", subtopic="", kind="defi
 worker = Pipeline()
 worker.recognize(lid)
 worker.write_notes(lid)
-data = detail(lid)
+data = snapshot(lid)
 raw = b"".join(wav_stream(lid, data["samples"], 0, 43+data["samples"]*2))
 print(json.dumps([data["samples"],data["segments"][0]["id"],data["notes"][0]["sources"],
                   hashlib.sha256(raw).hexdigest(),len(data["notes"])]))

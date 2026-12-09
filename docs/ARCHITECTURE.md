@@ -1,6 +1,6 @@
 # ClassMind architecture
 
-A student owns one local notebook on a loopback-only FastAPI server. React serves the library, subject and lecture views and capture/review workspace. Development uses Vite's API/WebSocket proxy. The built frontend is served at the backend origin.
+A single FastAPI process serves the authenticated teacher and student interfaces. Subjects own lecture sessions, with access through teacher ownership or explicit student membership. Development uses Vite's API/WebSocket proxy. The built frontend is served at the backend origin.
 
 ```mermaid
 flowchart LR
@@ -35,4 +35,14 @@ Pydantic validates structure, note type and nonempty source IDs. All source IDs 
 
 ## Display, persistence and scope
 
-The event socket delivers sample count, revision, provisional text and worker states. A changed revision triggers a fresh ordered lecture snapshot. Clicking a note highlights its segments and seeks the recording to the earliest source time. Byte-range WAV responses read frames in batches. Each playback request reads a fixed-length snapshot, including during an ongoing recording. Finalized data survives a process restart. Whole-lecture snapshots and in-process event state suit one local recorder. Incremental delivery, retention scheduling and multi-user permissions require further work before shared deployment.
+The event socket delivers sample count, revision, provisional text and worker states. A changed revision triggers a fresh ordered lecture snapshot. Clicking a note highlights its segments and seeks the recording to the earliest source time. Byte-range WAV responses read frames in batches. Each playback request reads a fixed-length snapshot, including during an ongoing recording. Finalized data survives a process restart. One room task reads progress once per half-second per active classroom and sends changed state through bounded subscriber queues. Each subscriber is authenticated and checked for membership. A late join or reconnect triggers an authorized fresh snapshot. The number of students has no effect on ASR or note-generation requests.
+
+## Collaborative services
+
+Argon2id protects passwords. A signed, expiring JWT in an HttpOnly, SameSite Strict cookie carries the user ID and revocation version. Current database roles and membership govern each request. Teacher-only capture checks access on each packet. Event subscribers are periodically rechecked. Origin checks and the custom write header protect browser mutations. HTTPS hosting pins one origin and enables Secure cookies.
+
+Recording closure and classroom lifecycle are independent. The final audio cursor and note worker can drain after the teacher stops. Classroom changes use a row lock and an ordered event ID. Sockets deliver public state and typed invalidations. Clients fetch discussion, quiz, history and note data from permission-checked endpoints. Private notes and tutor history stay outside the shared stream.
+
+Quiz generation uses up to 60 recent finalized segments. A teacher reviews a draft before publishing an immutable question set. Attempt writes serialize, verify version and check the server deadline. A background task grades expired attempts from the last saved answers. The teacher can release answers after submission. Charts use persisted membership, attendance and grade rows.
+
+The student tutor uses PostgreSQL English text ranking with adjacent context or recent speech for time-relative questions. Only validated IDs from the retrieval set become clickable sources. Questions and selected excerpts go to AICredits. Missing evidence and invalid references produce an explicit insufficient-evidence response. Factual entailment and broader classroom accuracy still require human evaluation.

@@ -1,6 +1,9 @@
 import {expect,test} from '@playwright/test'
+import {register} from './accounts'
 
-test('reconnect resends the dropped PCM frame at its original position',async({page,request})=>{
+test('reconnect resends the dropped PCM frame at its original position',async({page})=>{
+  const request=page.request
+  await register(page)
   const headers={'X-ClassMind':'1'}
   expect((await (await request.get('/openapi.json')).json()).info.title).toBe('ClassMind')
   const subject=await (await request.post('/api/subjects',{headers,data:{name:'Reconnect QA '+Date.now()}})).json()
@@ -32,7 +35,7 @@ test('reconnect resends the dropped PCM frame at its original position',async({p
     await expect(page.getByRole('status').filter({hasText:'Reconnecting'})).toBeVisible()
     await expect.poll(()=>page.evaluate(()=>(window as any).fault?.replayed)).toBe(true)
     await page.getByRole('button',{name:'Stop & save'}).click()
-    await expect(page.getByText('Completed',{exact:true})).toBeVisible()
+    await expect(page.getByText('Recording saved',{exact:true})).toBeVisible()
     const fault=await page.evaluate(()=>(window as any).fault as {offset:number;pcm:number[]})
     const start=44+fault.offset*2
     const audio=await request.get('/api/lectures/'+lid+'/audio',{headers:{Range:'bytes='+start+'-'+(start+fault.pcm.length-1)}})

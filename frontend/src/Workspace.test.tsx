@@ -4,7 +4,7 @@ import {Workspace} from './Workspace'
 import {clock} from './api'
 
 it('shows navigation and loading status before opening the saved lecture',()=>{
-  const html=renderToString(<Workspace id={1} locked={()=>{}} back={()=>{}}/>)
+  const html=renderToString(<Workspace user={{role:'teacher',id:1,email:'test@test.local',name:'Test'}} id={1} locked={()=>{}} back={()=>{}}/>)
   expect(html).toContain('Opening lecture')
   expect(html).toContain('Back to notebook')
 })

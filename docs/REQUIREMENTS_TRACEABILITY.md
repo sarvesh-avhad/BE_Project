@@ -15,10 +15,10 @@ The MVP supports one English-speaking lecturer, one recorder and one microphone.
 | 7. Generate useful study notes incrementally | FR7 | OpenAI SDK via AICredits, validated typed notes and same-lecture source links. Preserve earlier notes. Important questions and question banks follow the quiz module. | T1–T3, T5 | E3 correctness, supported claims, ROUGE-L, BERTScore |
 | 8. Detect topic boundaries and limit calls | FR7 | Configurable 25 s content interval, simple transition phrases, bounded batches and final flush. Embedding cosine/slide-change method and thresholds deferred. | T2; F3 | Calls per lecture versus fixed interval, seconds after annotated boundary |
 | 9. Store searchable knowledge with metadata | FR8 | Relational segments, notes, subjects and recording offsets; substring search in an open transcript. EmbeddingChunk and semantic search deferred. | T1–T3; F4 | Source integrity, index growth, retrieval recall |
-| 10. Answer questions using lecture evidence | FR9 | Later RAG, timestamp filters for recent minutes, cited answers, abstention, ChatLog. | F4 | E4 Recall@5, MRR, groundedness and relevance |
-| 11. Produce valid quizzes | FR10 | Later QuizQuestion from reviewed notes; four distinct options, one supported answer, plausible distractors. | F5 | E5 teacher acceptance, correctness and difficulty |
-| 12. Present live material to students | FR11 | Local library, capture controls, independent transcript/notes panels, recording playback and reopen. Live quizzes follow their generator. | T1, T6 | Display delay, task completion, accessibility checks |
-| 13. Help teachers find knowledge gaps | FR11 | Teacher controls, insights, review, course enrollment, admin and analytics deferred. | F6 | Role isolation, teacher insight ratings |
+| 10. Answer questions using lecture evidence | FR9 | tutor.py ranks current lecture text in PostgreSQL, includes adjacent or recent evidence, validates citations, supports replay, abstention and private history. Arbitrary time filters remain open. | T7, T8, F4 | E4 Recall@5, MRR, groundedness and relevance |
+| 11. Produce valid quizzes | FR10 | quizzes.py generates transcript-based MCQ and true/false drafts, validates options and references, supports teacher review, timed attempts, server scoring and controlled answer release. | T7, T8, F5 | E5 teacher acceptance, correctness and difficulty |
+| 12. Present live material to students | FR11 | rooms.py and live.py authorize lecture access and distribute updates. Workspace supports source replay, shared edits, private bookmarks, quizzes and moderated discussions. | T1, T6–T9 | Display delay, task completion, accessibility checks |
+| 13. Help teachers find knowledge gaps | FR11 | analytics.py and Analytics.tsx report attendance, scores and question accuracy from session records. Independent course rosters and administration remain open. | T7, T8, F6 | Role isolation, completion rate, teacher insight ratings |
 | 14. Connect lectures within a course | FR9 | Subject groups lectures now. Cross-lecture semantic memory, related concepts and prerequisite links are later work. | T1; F4 | E4 cross-lecture relevance and access boundaries |
 
 ## Operational and academic evidence
@@ -27,12 +27,16 @@ The MVP supports one English-speaking lecturer, one recorder and one microphone.
 |---|---|---|
 | Performance, reliability and failure isolation | Separate ASR/notes workers, persisted sample and segment cursors, transaction-before-ack, retry with backoff. | T2–T5. Collect capture, transfer, DB write, recognition and display distributions; track memory, CPU, throughput and API failures under sustained load (E6). |
 | Accuracy and traceability | Per-note source IDs constrained within the lecture, original recordings retained for playback. | T1–T3 and T5. Source existence does not establish that every generated claim follows from it. Evaluate human faithfulness and the proposed low-grounding flag. |
-| Privacy, access and retention | Single-user loopback host and origin checks, explicit notice, delete lecture with cascading audio/notes. | T2 and T4. Shared-environment JWT, password hashing, RBAC, teacher consent and enrollment controls are F6. Document retention policy and evaluate redaction before institutional use. |
+| Privacy, access and retention | Argon2id, revocable JWT cookie, role, owner and membership checks, private notebooks and tutor history, origin checks and explicit library import. | T2, T4, T7–T9. Define consent, institutional enrollment, retention and redaction policy before wider use. |
 | Maintainability, portability and extensibility | Separate speech, provider, audio and persistence modules, migration, native PostgreSQL or Compose database. | Build, contract tests and restart test. Multi-classroom workers, load testing, full deployment packaging, local embeddings and extra languages are future work. |
 | Usability and educational benefit | Visible timestamps, keyboard controls, paired panels, search and replay. | T1 and T6. Teacher/student usability sessions must evaluate listening effort, note completeness and revision usefulness. |
 | Cost efficiency | Bounded batches, context window and exact-model configuration. | Provider smoke checks and E3 cost/call baseline. Track real billed costs and repeat runs to quantify variability. |
 
 ## Test register
+
+- **T7** — [Classroom API tests](../backend/tests/test_classroom.py) cover identity, permissions, lifecycle, live updates, private data, quiz validation and scoring, analytics, moderation and tutor grounding.
+- **T8** — [Classroom browser workflow](../frontend/e2e/classroom.spec.ts) connects a teacher and two students, including a late joiner, through recording, shared and personal notes, quizzes, discussion, tutor replay and archive.
+- **T9** — [Session revocation](../frontend/e2e/access.spec.ts) checks that logout elsewhere clears the classroom and stops reconnects.
 
 - **T1** — [Browser acceptance test](../frontend/e2e/lecture.spec.ts). Create subject and lecture, start, pause, resume, observe live transcript and notes, stop, reopen, select a note, highlight source and verify playback position. Uses synthetic microphone audio, real PostgreSQL, ASR and AICredits.
 - **T2** — [Backend integration tests](../backend/tests/test_lecture.py). PostgreSQL migration, original byte ranges, idempotent replay, source constraints, final timestamps, merge and recovery after simulated provider failure.

@@ -1,6 +1,9 @@
 import {test,expect} from '@playwright/test'
+import {register} from './accounts'
 
-test('mobile workspace recovers from denied microphone permission',async({page,request})=>{
+test('mobile workspace recovers from denied microphone permission',async({page})=>{
+  const request=page.request
+  await register(page)
   const headers={'X-ClassMind':'1'}
   expect((await (await request.get('/openapi.json')).json()).info.title).toBe('ClassMind')
   const subject=await (await request.post('/api/subjects',{headers,data:{name:'Permissions QA '+Date.now()}})).json()

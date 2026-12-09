@@ -1,6 +1,9 @@
 import {test,expect} from '@playwright/test'
+import {register} from './accounts'
 
-test('record synthetic speech, see live notes, replay a source and reopen',async({page,request})=>{
+test('record synthetic speech, see live notes, replay a source and reopen',async({page})=>{
+  const request=page.request
+  await register(page)
   const subject='ClassMind QA '+Date.now()
   let sid:number|undefined,lid:number|undefined
   try{
@@ -12,7 +15,7 @@ test('record synthetic speech, see live notes, replay a source and reopen',async
     const created=page.waitForResponse(r=>r.url().endsWith('/api/subjects')&&r.request().method()==='POST')
     await page.getByRole('button',{name:'Save',exact:true}).click()
     sid=(await (await created).json()).id
-    await page.getByRole('button',{name:'New lecture'}).click()
+    await page.getByRole('button',{name:'Start new session'}).click()
     await page.getByLabel('Lecture title').fill('Keys in a database')
     await page.getByRole('button',{name:'Save',exact:true}).click()
     await expect(page.getByRole('heading',{name:'Keys in a database'})).toBeVisible()
@@ -26,7 +29,7 @@ test('record synthetic speech, see live notes, replay a source and reopen',async
     const firstTranscriptMs=Date.now()-resumed
     await expect(page.locator('.note').first()).toBeVisible({timeout:85000})
     await page.getByRole('button',{name:'Stop & save'}).click()
-    await expect(page.getByText('Completed',{exact:true})).toBeVisible()
+    await expect(page.getByText('Recording saved',{exact:true})).toBeVisible()
     await page.reload()
     await expect(page.locator('.note').first()).toBeVisible()
     const noteId=Number(await page.locator('.note').last().getAttribute('data-note-id'))
